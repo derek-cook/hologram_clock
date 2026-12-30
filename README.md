@@ -66,16 +66,49 @@ You may need to press the reset button on the device (the qt py esp32-s3 in my c
 
 ## Project Structure
 
-```
-QT Py LCD Cube/
+```text
+hologram_clock/
 ├── src/
-│   ├── main.cpp              # Main application code
-├── platformio.ini            # PlatformIO configuration
-├── check_env.py             # Environment variable set
-├── wifi_config.template     # WiFi setup instructions
-├── .env                     # WiFi credentials (create this)
-└── README.md               # This file
+│   ├── clock/main.cpp           # WiFi/NTP clock
+│   └── graphics_demo/main.cpp   # Continuous graphics demo
+├── lib/
+│   ├── ClockDisplay/            # Shared display initialization
+│   └── TFT_eSPI/                # Existing display driver and pin configuration
+├── platformio.ini              # Sketch environments and board settings
+├── check_env.py                 # Clock WiFi credential loading
+├── wifi_config.template
+└── README.md
 ```
+
+The `clock` environment is the default, so `pio run` and
+`pio run --target upload` build and flash the clock. Each environment selects
+only its own source folder. Both sketches use `lib/ClockDisplay` for display
+initialization, preserving rotation 4, inversion, and full-brightness PWM.
+Display pins remain configured in `lib/TFT_eSPI/User_Setup.h`.
+
+| Sketch | Build | Flash |
+| --- | --- | --- |
+| Clock (requires `.env`) | `pio run -e clock` | `pio run -e clock --target upload` |
+| Graphics demo (offline) | `pio run -e graphics-demo` | `pio run -e graphics-demo --target upload` |
+
+Monitor either sketch with `pio device monitor -e clock` or
+`pio device monitor -e graphics-demo`. Both use 115200 baud. In PlatformIO's
+Project Tasks UI, expand the desired environment and choose **Upload**.
+The old `esp32-s3-devkitc-1` and `display-sample` environment names remain aliases.
+
+To add a sketch, create `src/new_sketch/main.cpp` with `#include <Arduino.h>`,
+`setup()`, and `loop()`, then add an environment:
+
+```ini
+[env:new-sketch]
+extends = esp32-s3
+build_src_filter = -<*> +<new_sketch/>
+```
+
+Include `<ClockDisplay.h>`, create a `TFT_eSPI` instance, and call
+`initializeDisplay(tft)` from `setup()` to reuse the display setup. Add
+`extra_scripts = pre:check_env.py` only if the sketch needs WiFi credentials.
+
 
 ## Troubleshooting
 
@@ -90,3 +123,24 @@ If you get build errors about `WIFI_SSID` or `WIFI_PASSWORD` not being defined:
 
 ## License
 This project is based on Adafruit's TFT examples and is provided under the MIT license. 
+
+## Bundled display sample
+
+`src/graphics_demo/main.cpp` is adapted from TFT_eSPI's bundled
+`examples/320 x 240/TFT_graphicstest_one_lib/TFT_graphicstest_one_lib.ino`.
+It uses the existing 240×240 ST7789 configuration and clock wiring, inversion,
+rotation 4 for the prism, and full-brightness backlight PWM. It continuously cycles through all graphics
+benchmarks in the prism orientation, pausing one second after each test, three
+seconds after the text demo, and two seconds before restarting. Serial benchmark
+results use 115200 baud. No WiFi credentials are needed for this sample.
+
+```sh
+# Build and flash the sample
+pio run -e graphics-demo --target upload
+pio device monitor -e graphics-demo
+
+# Restore the clock (requires .env)
+pio run -e clock --target upload
+```
+
+The default `pio run` builds the clock in `src/clock/main.cpp`.

@@ -6,16 +6,12 @@
   This displays a digital clock on an ST7789-based TFT display.
   Connects to WiFi and synchronizes time using NTP.
   
-  Pin Connections for QT Py ESP32-S3:
-  - TFT CS  -> Pin 7
-  - TFT RST -> Pin 8  
-  - TFT DC  -> Pin 9
-  - TFT SCK -> SCK (Hardware SPI)
-  - TFT MOSI -> MOSI (Hardware SPI)
+  Display pins are configured in lib/TFT_eSPI/User_Setup.h.
+  Shared display initialization is in lib/ClockDisplay.
  **************************************************************************/
 
-#include <TFT_eSPI.h> // Graphics and font library for ST7789 driver chip
-#include <SPI.h>
+#include <Arduino.h>
+#include <ClockDisplay.h>
 #include <WiFi.h>
 #include <time.h>
 
@@ -50,6 +46,7 @@ const int fontDate = 2;
 const int fontSizeDate = 3;
 const int fontTime = 4;
 const int fontSizeTime = 3;
+const uint8_t backlightBrightness = 255;
 
 // Helper function to get day of week abbreviation
 String getDayOfWeekAbbr(int wday) {
@@ -179,16 +176,7 @@ void setup(void) {
   delay(500);
   Serial.println(F("ESP32-S3 LCD Cube Clock Starting..."));
 
-  analogWrite(TFT_BL, 255);
-  tft.invertDisplay(1);    // 1 = invert colors, 0 = normal
-  // Mirror display on Y axis by setting MX bit in MADCTL register
-  // MADCTL bits: MY MX MV ML BGR MH x x
-  // MX = 1 mirrors horizontally (reflects on Y axis)
-  // tft.writecommand(0x36);  // MADCTL register
-  // tft.writedata(0x40);     // MX bit set (0x40 = mirror on Y axis)
-  tft.setRotation(4);      // Use 4 for Prism version, 2 for NoPrism version. 
-  tft.init();
-  tft.setTextFont(1);
+  initializeDisplay(tft, backlightBrightness);
 
   Serial.println(F("Display Initialized"));
 
@@ -210,4 +198,3 @@ void loop() {
   printClock();
   delay(60000);
 } 
-
