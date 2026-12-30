@@ -70,7 +70,8 @@ You may need to press the reset button on the device (the qt py esp32-s3 in my c
 hologram_clock/
 ├── src/
 │   ├── clock/main.cpp           # WiFi/NTP clock
-│   └── graphics_demo/main.cpp   # Continuous graphics demo
+│   ├── graphics_demo/main.cpp   # Continuous graphics demo
+│   └── aquarium/main.cpp        # Animated fish and swaying grass
 ├── lib/
 │   ├── ClockDisplay/            # Shared display initialization
 │   └── TFT_eSPI/                # Existing display driver and pin configuration
@@ -90,9 +91,9 @@ Display pins remain configured in `lib/TFT_eSPI/User_Setup.h`.
 | --- | --- | --- |
 | Clock (requires `.env`) | `pio run -e clock` | `pio run -e clock --target upload` |
 | Graphics demo (offline) | `pio run -e graphics-demo` | `pio run -e graphics-demo --target upload` |
+| Aquarium (offline) | `pio run -e aquarium` | `pio run -e aquarium --target upload` |
 
-Monitor either sketch with `pio device monitor -e clock` or
-`pio device monitor -e graphics-demo`. Both use 115200 baud. In PlatformIO's
+Monitor any sketch with `pio device monitor -e <environment>` at 115200 baud. In PlatformIO's
 Project Tasks UI, expand the desired environment and choose **Upload**.
 The old `esp32-s3-devkitc-1` and `display-sample` environment names remain aliases.
 
