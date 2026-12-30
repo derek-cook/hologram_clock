@@ -41,7 +41,7 @@ try:
                 
                 env_vars[key] = value
             else:
-                print(f"⚠️  Warning: Invalid format on line {line_num}: {line}")
+                print(f"⚠️  Warning: Invalid format on line {line_num}")
 
 except IOError as e:
     print(f"❌ Error reading {env_file_path}: {e}")
@@ -53,7 +53,7 @@ for var in REQUIRED_ENV_VARS:
     if var not in env_vars:
         missing_vars.append(var)
     else:
-        print(f"✓ {var} = {'*' * len(env_vars[var])}")  # Hide actual values in log
+        print(f"✓ {var} is set")
 
 if missing_vars:
     print(f"❌ Error: Missing required environment variables: {', '.join(missing_vars)}")
@@ -64,10 +64,6 @@ if missing_vars:
 wifi_ssid = env_vars.get("WIFI_SSID")
 wifi_password = env_vars.get("WIFI_PASSWORD")
 
-print(f"📡 Adding WiFi defines:")
-print(f"   WIFI_SSID = \"{wifi_ssid}\"")
-print(f"   WIFI_PASSWORD = \"********\"")
-
 # Add the defines to the build environment
 # Using proper escaping for C++ string literals
 env.Append(CPPDEFINES=[
@@ -76,8 +72,3 @@ env.Append(CPPDEFINES=[
 ])
 
 print("✓ All required environment variables are set and added to build")
-
-# Debug: Show current CPPDEFINES
-print("🔍 Current CPPDEFINES:")
-for define in env.get("CPPDEFINES", []):
-    print(f"   {define}")
